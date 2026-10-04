@@ -58,5 +58,3 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             failureThreshold: 3
-      imagePullSecrets:
-        - name: ghcr-secret

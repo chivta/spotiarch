@@ -83,4 +83,4 @@ The deploy job updates image tags with Kustomize and commits the manifest back t
 `main` using the reserved `deploy:` prefix. It never applies resources directly;
 the GitOps controller reconciles the `spotiarch` namespace from Git. Before the
 first deployment, replace `k8s/secrets.enc.yaml` with real SOPS-encrypted
-`app-secrets` and `ghcr-secret` resources.
+`app-secrets` resource.

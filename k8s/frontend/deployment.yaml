@@ -58,8 +58,6 @@ spec:
               mountPath: /var/cache/nginx
             - name: run
               mountPath: /var/run
-      imagePullSecrets:
-        - name: ghcr-secret
       volumes:
         - name: cache
           emptyDir: {}

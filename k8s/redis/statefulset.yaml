@@ -19,8 +19,6 @@ spec:
     spec:
       securityContext:
         fsGroup: 999
-      imagePullSecrets:
-        - name: ghcr-secret
       containers:
         - name: redis
           image: redis:8-alpine

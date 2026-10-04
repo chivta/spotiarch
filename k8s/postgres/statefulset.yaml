@@ -19,8 +19,6 @@ spec:
     spec:
       securityContext:
         fsGroup: 70
-      imagePullSecrets:
-        - name: ghcr-secret
       containers:
         - name: postgres
           image: postgres:17-alpine
