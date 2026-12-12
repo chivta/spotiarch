@@ -48,15 +48,15 @@ spec:
       rules:
         - alert: SpotiarchWatcherStalled
           expr: |
-            (sum(increase(watcher_polls_total{namespace="spotiarch"}[30m])) or on() vector(0)) == 0
+            max_over_time(watcher_watches_due{namespace="spotiarch"}[30m]) > 0
             and on()
-            max(up{namespace="spotiarch", job="watcher"}) == 1
+            (sum(increase(watcher_polls_total{namespace="spotiarch"}[30m])) or on() vector(0)) == 0
           for: 5m
           labels:
             severity: critical
           annotations:
-            summary: "spotiarch: watcher не виконує опитування"
-            description: "Watcher працює, але жодного опитування плейлистів протягом 30 хвилин."
+            summary: "spotiarch: watcher бере плейлисти, але не опитує їх"
+            description: "Протягом 30 хвилин були плейлисти до опитування, але жодного опитування не виконано."
         - alert: SpotiarchWatcherPollFailures
           expr: |
             sum(increase(watcher_polls_total{namespace="spotiarch", result="error"}[30m]))
@@ -69,14 +69,12 @@ spec:
           annotations:
             summary: "spotiarch: понад 30% опитувань watcher завершуються помилкою"
             description: "Частка невдалих опитувань за 30 хвилин: {{ $value | humanizePercentage }}."
-        - alert: SpotiarchWatcherBacklogGrowing
+        - alert: SpotiarchWatcherSaturated
           expr: |
-            deriv(watcher_watches_due{namespace="spotiarch"}[1h]) > 0
-            and
-            watcher_watches_due{namespace="spotiarch"} > 0
-          for: 1h
+            min_over_time(watcher_watches_due{namespace="spotiarch"}[1h]) >= 25
+          for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "spotiarch: черга плейлистів до опитування росте"
-            description: "Кількість плейлистів, які чекають на опитування, стабільно росте вже годину; зараз {{ $value }}."
+            summary: "spotiarch: watcher не встигає опитувати плейлисти"
+            description: "Протягом години кожен цикл watcher бере повну пачку (25 плейлистів): черга не розбирається."
