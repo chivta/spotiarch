@@ -1,0 +1,82 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: spotiarch
+  namespace: spotiarch
+  labels:
+    app: spotiarch
+spec:
+  groups:
+    - name: spotiarch.api
+      rules:
+        - alert: SpotiarchApiHigh5xxRatio
+          expr: |
+            sum(rate(http_requests_total{namespace="spotiarch", job="api", status=~"5.."}[10m]))
+              / sum(rate(http_requests_total{namespace="spotiarch", job="api"}[10m])) > 0.05
+            and
+            sum(rate(http_requests_total{namespace="spotiarch", job="api"}[10m])) > 0.1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "spotiarch API: понад 5% відповідей з помилкою 5xx"
+            description: "Частка відповідей 5xx в API за 10 хвилин: {{ $value | humanizePercentage }}."
+        - alert: SpotiarchApiHighLatency
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="spotiarch", job="api"}[5m]))) > 2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "spotiarch API: p95 затримки понад 2 с"
+            description: "p95 затримки HTTP-запитів до API: {{ $value | humanizeDuration }} протягом 15 хвилин."
+    - name: spotiarch.spotify
+      rules:
+        - alert: SpotiarchSpotifyErrorsElevated
+          expr: |
+            sum(rate(spotify_api_requests_total{namespace="spotiarch", status=~"429|5.."}[15m]))
+              / sum(rate(spotify_api_requests_total{namespace="spotiarch"}[15m])) > 0.1
+            and
+            sum(rate(spotify_api_requests_total{namespace="spotiarch"}[15m])) > 0.05
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "spotiarch: багато 429 або 5xx від Spotify API"
+            description: "Частка відповідей Spotify 429 або 5xx за 15 хвилин: {{ $value | humanizePercentage }}."
+    - name: spotiarch.watcher
+      rules:
+        - alert: SpotiarchWatcherStalled
+          expr: |
+            (sum(increase(watcher_polls_total{namespace="spotiarch"}[30m])) or on() vector(0)) == 0
+            and on()
+            max(up{namespace="spotiarch", job="watcher"}) == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "spotiarch: watcher не виконує опитування"
+            description: "Watcher працює, але жодного опитування плейлистів протягом 30 хвилин."
+        - alert: SpotiarchWatcherPollFailures
+          expr: |
+            sum(increase(watcher_polls_total{namespace="spotiarch", result="error"}[30m]))
+              / sum(increase(watcher_polls_total{namespace="spotiarch"}[30m])) > 0.3
+            and
+            sum(increase(watcher_polls_total{namespace="spotiarch"}[30m])) > 5
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "spotiarch: понад 30% опитувань watcher завершуються помилкою"
+            description: "Частка невдалих опитувань за 30 хвилин: {{ $value | humanizePercentage }}."
+        - alert: SpotiarchWatcherBacklogGrowing
+          expr: |
+            deriv(watcher_watches_due{namespace="spotiarch"}[1h]) > 0
+            and
+            watcher_watches_due{namespace="spotiarch"} > 0
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "spotiarch: черга плейлистів до опитування росте"
+            description: "Кількість плейлистів, які чекають на опитування, стабільно росте вже годину; зараз {{ $value }}."
