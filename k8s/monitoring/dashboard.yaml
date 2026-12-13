@@ -125,7 +125,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(rate(http_requests_total{namespace=\"spotiarch\", job=\"api\", path!~\"/health|/metrics\"}[$__rate_interval]))",
+              "expr": "sum(rate(http_requests_total{namespace=\"spotiarch\", job=\"api\"}[$__rate_interval]))",
               "legendFormat": "",
               "refId": "A"
             }
@@ -181,7 +181,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum(rate(http_requests_total{namespace=\"spotiarch\", job=\"api\", path!~\"/health|/metrics\", status=~\"5..\"}[$__rate_interval])) / sum(rate(http_requests_total{namespace=\"spotiarch\", job=\"api\", path!~\"/health|/metrics\"}[$__rate_interval]))",
+              "expr": "sum(rate(http_requests_total{namespace=\"spotiarch\", job=\"api\", status=~\"5..\"}[$__rate_interval])) / sum(rate(http_requests_total{namespace=\"spotiarch\", job=\"api\"}[$__rate_interval]))",
               "legendFormat": "",
               "refId": "A"
             }
@@ -245,7 +245,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"spotiarch\", job=\"api\", path!~\"/health|/metrics\"}[$__rate_interval])))",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"spotiarch\", job=\"api\"}[$__rate_interval])))",
               "legendFormat": "",
               "refId": "A"
             }
