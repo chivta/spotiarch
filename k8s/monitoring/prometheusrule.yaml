@@ -5,16 +5,17 @@ metadata:
   namespace: spotiarch
   labels:
     app: spotiarch
+    release: kube-prometheus-stack
 spec:
   groups:
     - name: spotiarch.api
       rules:
         - alert: SpotiarchApiHigh5xxRatio
           expr: |
-            sum(rate(http_requests_total{namespace="spotiarch", job="api", status=~"5.."}[10m]))
-              / sum(rate(http_requests_total{namespace="spotiarch", job="api"}[10m])) > 0.05
+            sum(rate(http_requests_total{namespace="spotiarch", job="api", path!~"/health|/metrics", status=~"5.."}[10m]))
+              / sum(rate(http_requests_total{namespace="spotiarch", job="api", path!~"/health|/metrics"}[10m])) > 0.05
             and
-            sum(rate(http_requests_total{namespace="spotiarch", job="api"}[10m])) > 0.1
+            sum(rate(http_requests_total{namespace="spotiarch", job="api", path!~"/health|/metrics"}[10m])) > 0.1
           for: 10m
           labels:
             severity: warning
@@ -23,7 +24,7 @@ spec:
             description: "Частка відповідей 5xx в API за 10 хвилин: {{ $value | humanizePercentage }}."
         - alert: SpotiarchApiHighLatency
           expr: |
-            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="spotiarch", job="api"}[5m]))) > 2
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="spotiarch", job="api", path!~"/health|/metrics"}[5m]))) > 2
           for: 15m
           labels:
             severity: warning
