@@ -5,6 +5,7 @@ metadata:
   namespace: spotiarch
   labels:
     app: spotiarch
+    release: kube-prometheus-stack
 spec:
   groups:
     - name: spotiarch.api
